@@ -7,6 +7,13 @@ export interface ChangelogEntry {
 // Newest first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "1.5.2",
+    date: "2026-12-30",
+    changes: [
+      "Updated to Season 25, \"Steel Fury\".",
+    ],
+  },
+  {
     version: "1.5.1",
     date: "2026-09-23",
     changes: [
