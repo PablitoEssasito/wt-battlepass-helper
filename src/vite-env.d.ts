@@ -2,7 +2,7 @@
 declare const APP_VERSION: string;
 
 interface Window {
-  /** Absent whenever an ad blocker drops the Google tag, so always call it optionally. */
-  gtag?: (...args: unknown[]) => void;
+  /** Queue that the Google tag reads. */
+  dataLayer?: unknown[];
 }
 declare module "*.md";

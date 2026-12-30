@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 // Newest first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.0.0",
+    date: "2026-12-30",
+    changes: [
+      "New look: the season is a road, and your tank drives it to the day you reach your reward.",
+      "Drag the road or the slider to see your level on any day.",
+      "When the season is too short, the bridge shows what the missing levels cost. Pick an offer to rebuild it.",
+      "Your numbers and your tank are remembered in this browser.",
+      "Removed the Challenges field. Finish a challenge, type in your new level, and the forecast follows.",
+    ],
+  },
+  {
     version: "1.5.2",
     date: "2026-12-30",
     changes: [

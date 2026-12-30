@@ -1,10 +1,9 @@
-# WT Battlepass Helper
+# War Thunder Battle Pass Calculator
 
-A practical calculator for War Thunder Battle Pass progress. Enter your current
-progress, login count, challenges and available special tasks to see which level
-is still reachable before the season ends.
+**[War Thunder Battle Pass Calculator](https://pablitoessasito.github.io/wt-battlepass-helper/)**
 
-[Open calculator by clicking here](https://pablitoessasito.github.io/wt-battlepass-helper/)
+Enter your level, login count and available special tasks to see on which day you
+reach your reward, or what the missing levels cost in Golden Eagles.
 
 ## Attribution
 
@@ -14,4 +13,5 @@ this continuation are distributed under the GNU GPL v3 license.
 
 ## License
 
-GNU GPL v3. See [LICENSE](LICENSE).
+GNU GPL v3. See [LICENSE](LICENSE). The vehicle drawings have their own authors and
+terms, listed in [vehicles.ts](src/scene/vehicles.ts).

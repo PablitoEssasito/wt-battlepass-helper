@@ -21,4 +21,6 @@ export const battlepassRules = {
     { boughtBelow: 35, price: 175 },
     { boughtBelow: Infinity, price: 250 },
   ],
+  // Progress points are not sold at the start of a season, only the passes are.
+  levelsOnSaleAfterDays: 28,
 } as const;

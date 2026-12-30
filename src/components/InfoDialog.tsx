@@ -1,12 +1,10 @@
-import { ReactNode, useRef } from "react";
+import { ReactNode, useRef, useState } from "react";
 
 interface Props {
   triggerLabel: ReactNode;
   triggerClassName?: string;
   dialogClassName?: string;
-  label: string;
   title: string;
-  /** Runs before the dialog opens, so heavy content can wait for a click. */
   onOpen?: () => void;
   children: ReactNode;
 }
@@ -15,12 +13,13 @@ function InfoDialog({
   triggerLabel,
   triggerClassName = "text-button",
   dialogClassName = "",
-  label,
   title,
   onOpen,
   children,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Closed dialogs stay empty: in the page source they would outweigh the calculator itself.
+  const [open, setOpen] = useState(false);
 
   return (
     <>
@@ -28,6 +27,7 @@ function InfoDialog({
         type="button"
         className={triggerClassName}
         onClick={() => {
+          setOpen(true);
           onOpen?.();
           dialog.current?.showModal();
         }}
@@ -40,12 +40,10 @@ function InfoDialog({
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current?.close();
         }}
+        onClose={() => setOpen(false)}
       >
         <div className="info-dialog-head">
-          <div>
-            <p className="section-label">{label}</p>
-            <h2>{title}</h2>
-          </div>
+          <h2>{title}</h2>
           <button
             type="button"
             className="text-button"
@@ -54,7 +52,7 @@ function InfoDialog({
             Close
           </button>
         </div>
-        {children}
+        {open && children}
       </dialog>
     </>
   );

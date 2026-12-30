@@ -1,26 +1,24 @@
 import { expect, test } from "vitest";
 import { battlepassRules } from "../data/battlepassRules";
-import { buildForecast, ForecastInput, projectLevel } from "./forecast";
+import { buildForecast, ForecastInput } from "./forecast";
 import { goldenEaglesForLevels } from "./goldenEaglesForLevels";
 
 const input = (overrides: Partial<ForecastInput> = {}): ForecastInput => ({
   bpLevel: 0,
   levelProgress: 0,
   loginCount: 0,
-  challengeCount: 0,
   availableSpecialTasks: 0,
   daysRemaining: 0,
   ...overrides,
 });
 
-test("splits current points into logins, challenges and everything else", () => {
-  const { totalPoints, loginPoints, challengePoints, otherPoints } =
-    buildForecast(input({ bpLevel: 50, levelProgress: 5, loginCount: 21, challengeCount: 3 }));
+test("adds the points into the level and knows what the logins gave", () => {
+  const { totalPoints, loginPoints } = buildForecast(
+    input({ bpLevel: 50, levelProgress: 5, loginCount: 21 })
+  );
 
   expect(totalPoints).toBe(505);
   expect(loginPoints).toBe(21);
-  expect(challengePoints).toBe(90);
-  expect(otherPoints).toBe(394);
 });
 
 test("the Improved Pass never counts towards current points", () => {
@@ -28,7 +26,6 @@ test("the Improved Pass never counts towards current points", () => {
 
   expect(forecast.totalPoints).toBe(600);
   expect(forecast.currentLevel).toBe(60);
-  expect(forecast.possibleLevelsWithPass - forecast.possibleLevelsAllTasks).toBeCloseTo(15, 5);
 });
 
 test("with no days left every scenario equals the current level", () => {
@@ -78,7 +75,6 @@ test("the contributions add up to the projected level", () => {
   );
   const { current, logins, easy, medium, special } = forecast.contributions;
 
-  expect(forecast.levelsLostToCap).toBe(0);
   expect(current).toBe(forecast.currentLevel);
   expect(current + logins + easy + medium + special).toBeCloseTo(
     forecast.possibleLevelsAllTasks,
@@ -86,100 +82,18 @@ test("the contributions add up to the projected level", () => {
   );
 });
 
-test("the projection stops at the maximum level and reports what it lost", () => {
+test("the projection stops at the maximum level", () => {
   const forecast = buildForecast(
     input({ bpLevel: 60, daysRemaining: 91, availableSpecialTasks: 91 })
   );
-  const { current, logins, easy, medium, special } = forecast.contributions;
 
   expect(forecast.possibleLevelsAllTasks).toBe(battlepassRules.maxLevel);
-  expect(forecast.levelsLostToCap).toBeCloseTo(26.2, 5);
-  // The waterfall still reconciles once the overflow is taken off.
-  expect(
-    current + logins + easy + medium + special - forecast.levelsLostToCap
-  ).toBeCloseTo(forecast.possibleLevelsAllTasks, 5);
-});
-
-test("the Improved Pass adds nothing once the projection already hits the cap", () => {
-  const forecast = buildForecast(
-    input({ bpLevel: 60, daysRemaining: 91, availableSpecialTasks: 91, passOwned: "none" })
-  );
-
-  expect(forecast.possibleLevelsWithPass).toBe(battlepassRules.maxLevel);
-  expect(forecast.improvedPassGain).toBe(0);
-});
-
-test("the Improved Pass only adds levels to someone who can still buy it", () => {
-  const seed = { bpLevel: 60, loginCount: 30, daysRemaining: 36, availableSpecialTasks: 20 };
-  const noPass = buildForecast(input({ ...seed, passOwned: "none" }));
-  const owned = buildForecast(input({ ...seed, passOwned: "improved" }));
-  const battle = buildForecast(input({ ...seed, passOwned: "battle" }));
-
-  expect(noPass.possibleLevelsWithPass - noPass.possibleLevelsAllTasks).toBeCloseTo(15, 5);
-  // Already inside the level the player entered, so it must not be added again.
-  expect(owned.possibleLevelsWithPass).toBe(owned.possibleLevelsAllTasks);
-  // Cannot be added on top of a plain Battle Pass at all.
-  expect(battle.possibleLevelsWithPass).toBe(battle.possibleLevelsAllTasks);
-});
-
-test("no milestone is reported as reachable with a pass that cannot be bought", () => {
-  const owned = buildForecast(
-    input({ bpLevel: 60, loginCount: 30, daysRemaining: 36, availableSpecialTasks: 20, passOwned: "improved" })
-  );
-
-  expect(owned.milestones.some((milestone) => milestone.status === "withPass")).toBe(false);
-});
-
-test("milestones report every status from reached to out of reach", () => {
-  const { milestones } = buildForecast(
-    input({ bpLevel: 60, loginCount: 30, daysRemaining: 36, availableSpecialTasks: 20 })
-  );
-  const status = Object.fromEntries(milestones.map((m) => [m.level, m.status]));
-
-  expect(status[51]).toBe("reached");
-  expect(status[75]).toBe("onTrack");
-  expect(status[100]).toBe("withPass");
-  expect(status[125]).toBe("short");
-});
-
-test("a short milestone reports the gap against the free projection", () => {
-  const { milestones, possibleLevelsAllTasks } = buildForecast(
-    input({ bpLevel: 60, loginCount: 30, daysRemaining: 36, availableSpecialTasks: 20 })
-  );
-  const level125 = milestones.find((m) => m.level === 125);
-
-  expect(possibleLevelsAllTasks).toBe(97.9);
-  expect(level125?.gap).toBeCloseTo(27.1, 5);
-});
-
-test("any level can be judged against the same outlook as a milestone", () => {
-  const forecast = buildForecast(
-    input({ bpLevel: 60, loginCount: 30, daysRemaining: 36, availableSpecialTasks: 20 })
-  );
-
-  // Projection is 97.9, and the Improved Pass could still add 15 on top.
-  expect(projectLevel(55, forecast.outlook).status).toBe("reached");
-  expect(projectLevel(90, forecast.outlook).status).toBe("onTrack");
-  expect(projectLevel(110, forecast.outlook).status).toBe("withPass");
-  expect(projectLevel(130, forecast.outlook).status).toBe("short");
-  expect(projectLevel(130, forecast.outlook).gap).toBeCloseTo(32.1, 5);
-});
-
-test("a custom level matching a milestone is judged identically", () => {
-  const forecast = buildForecast(
-    input({ bpLevel: 60, loginCount: 30, daysRemaining: 36, availableSpecialTasks: 20 })
-  );
-  const milestone = forecast.milestones.find((m) => m.level === 125);
-
-  expect(projectLevel(125, forecast.outlook).status).toBe(milestone?.status);
-  expect(projectLevel(125, forecast.outlook).gap).toBeCloseTo(milestone?.gap ?? -1, 5);
 });
 
 test("the target defaults to the primary milestone, not the nearest one", () => {
   // Level 51 is the next one ahead, but almost everyone plays towards 75.
   const forecast = buildForecast(input({ bpLevel: 20, loginCount: 30, daysRemaining: 36 }));
 
-  expect(forecast.nextMilestone?.level).toBe(51);
   expect(forecast.targetLevel).toBe(75);
 });
 
@@ -302,18 +216,11 @@ test("under seven levels short the plain Battle Pass route is cheaper", () => {
   expect(goldenEaglesForLevels(7)).toBeGreaterThan(upgrade);
 });
 
-test("an owned Improved Pass is its own slice of current points, not task grind", () => {
+test("an owned Improved Pass accounts for 150 of the current points", () => {
   const seed = { bpLevel: 62, loginCount: 48, daysRemaining: 36 };
-  const owner = buildForecast(input({ ...seed, passOwned: "improved" }));
-  const grinder = buildForecast(input({ ...seed, passOwned: "battle" }));
 
-  expect(owner.passPoints).toBe(150);
-  expect(grinder.passPoints).toBe(0);
-  // The same level, but 150 of it is a purchase rather than daily tasks.
-  expect(grinder.otherPoints - owner.otherPoints).toBe(150);
-  expect(owner.loginPoints + owner.passPoints + owner.otherPoints).toBe(
-    owner.totalPoints
-  );
+  expect(buildForecast(input({ ...seed, passOwned: "improved" })).passPoints).toBe(150);
+  expect(buildForecast(input({ ...seed, passOwned: "battle" })).passPoints).toBe(0);
 });
 
 test("a level below what the owned pass already granted is flagged", () => {
@@ -325,9 +232,7 @@ test("a level below what the owned pass already granted is flagged", () => {
   expect(fine.hasInputConflict).toBe(false);
 });
 
-test("progress below the points implied by logins and challenges is flagged", () => {
-  const forecast = buildForecast(input({ bpLevel: 10, loginCount: 91, challengeCount: 14 }));
-
-  expect(forecast.hasInputConflict).toBe(true);
-  expect(forecast.otherPoints).toBe(0);
+test("progress below the points implied by logins is flagged", () => {
+  expect(buildForecast(input({ bpLevel: 10, loginCount: 91 })).hasInputConflict).toBe(true);
+  expect(buildForecast(input({ bpLevel: 26, loginCount: 91 })).hasInputConflict).toBe(false);
 });

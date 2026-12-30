@@ -4,12 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#212529" />
+    <meta name="theme-color" content="#8fd3f2" />
+    <link rel="preload" href="/node_modules/@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The page below holds an example player. Someone with saved values waits a moment for their own instead. -->
+    <script>
+      try { if (localStorage.getItem("wtbp-player")) document.documentElement.classList.add("returning"); } catch (e) {}
+    </script>
     <!-- {{...}} placeholders are filled from src/data/season.ts and package.json at build time, see vite.config.ts. -->
-    <title>War Thunder Battle Pass Calculator – Season {{seasonNumber}}: {{seasonName}}</title>
+    <title>War Thunder Battle Pass Calculator – WT BP Season {{seasonNumber}}</title>
     <meta
       name="description"
-      content="Free War Thunder Battle Pass calculator for Season {{seasonNumber}}, ending {{seasonEnd}}. See which level you can still reach and what the rest costs in Golden Eagles."
+      content="Free WT BP calculator for Season {{seasonNumber}}, {{seasonName}}, ending {{seasonEnd}}. See on which day you reach your reward, or what the missing levels cost in Golden Eagles."
     />
     <link rel="canonical" href="{{siteUrl}}" />
 
@@ -25,7 +30,7 @@
     <meta property="og:image" content="{{siteUrl}}og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The calculator's projected finish: level 67.6 by the end of the season, 82.6 with the Improved Pass, on a bar marking the season rewards." />
+    <meta property="og:image:alt" content="A tank on a road to the end of the Battle Pass season, with the rewards standing along the way." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="{{siteUrl}}og-image.png" />
     <meta name="twitter:title" content="War Thunder Battle Pass Calculator – Season {{seasonNumber}}" />
@@ -41,6 +46,7 @@
           {
             "@type": "WebApplication",
             "name": "War Thunder Battle Pass Calculator",
+            "alternateName": ["WT BP calculator", "WT Battle Pass calculator", "War Thunder BP calculator"],
             "url": "{{siteUrl}}",
             "description": "Calculate your War Thunder Battle Pass progress, the level you can reach before the season ends, and the Golden Eagle cost of closing the gap.",
             "applicationCategory": "UtilitiesApplication",
@@ -65,17 +71,9 @@
         ]
       }
     </script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4K4TX77LP8"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-4K4TX77LP8');
-    </script>
   </head>
   <body>
-    <noscript><p class="noscript-note">Enable JavaScript to enter your own values — the numbers below are only a starting point.</p></noscript>
+    <noscript><p class="noscript-note">Enable JavaScript to enter your own values. The numbers below belong to an example player.</p></noscript>
     <div id="root">
       <script type="module" src="/src/main.tsx"></script>
     </div>
